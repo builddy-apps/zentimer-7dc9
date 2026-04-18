@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZenTimer - Focus Timer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            950: '#082f49',
+                        },
+                        accent: {
+                            400: '#2dd4bf',
+                            500: '#14b8a6',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors selection:bg-primary-200 dark:selection:bg-primary-900">
+    
+    <!-- App Shell -->
+    <div class="min-h-screen flex flex-col">
+        <header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+            <div class="mx-auto max-w-6xl flex items-center justify-between px-4 h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center shadow-sm">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">ZenTimer</span>
+                </div>
+                <button onclick="toggleDark()" class="p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500" aria-label="Toggle dark mode">
+                    <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 mx-auto max-w-6xl w-full px-4 py-8 flex flex-col items-center">
+            
+            <!-- Timer Ring Section -->
+            <div class="relative mb-10 group" id="timer-container">
+                <!-- Glow Effect behind ring -->
+                <div id="timer-glow" class="absolute inset-0 rounded-full bg-primary-500/10 blur-3xl opacity-0 transition-opacity duration-500"></div>
+                
+                <div class="relative w-[280px] h-[280px] cursor-pointer transition-transform duration-200 active:scale-95" onclick="openTimeModal()" title="Click to set custom time">
+                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                        <!-- Background Track -->
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="5" class="text-slate-200 dark:text-slate-800" />
+                        <!-- Progress Ring -->
+                        <circle id="progress-ring" cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="5" 
+                            class="text-primary-500 transition-all duration-1000 ease-linear dark:drop-shadow-[0_0_12px_rgba(14,165,233,0.4)]"
+                            stroke-dasharray="283" stroke-dashoffset="0" stroke-linecap="round" />
+                    </svg>
+                    
+                    <!-- Center Content -->
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <time id="time-display" class="text-6xl font-mono font-bold tracking-tight text-slate-800 dark:text-white tabular-nums select-none">25:00</time>
+                        <span id="timer-label" class="text-xs font-semibold text-primary-500 dark:text-primary-400 mt-1 uppercase tracking-widest opacity-80">Focus</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Buttons -->
+            <div class="flex items-center gap-4 mb-8">
+                <button id="btn-toggle" class="flex items-center gap-2 px-8 py-3.5 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-full shadow-lg shadow-primary-500/30 hover:shadow-primary-500/40 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 dark:focus:ring-offset-slate-950">
+                    <svg id="icon-play" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                    <span id="btn-toggle-text">Start</span>
+                </button>
+                
+                <button id="btn-reset" class="p-3 rounded-full border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary-500" title="Reset (R)">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Preset Buttons -->
+            <div class="grid grid-cols-4 gap-3 mb-12 w-full max-w-sm">
+                <button class="preset-btn py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-primary-400 dark:hover:border-primary-600 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-950/50 font-medium transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary-500" data-minutes="1">1m</button>
+                <button class="preset-btn py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-primary-400 dark:hover:border-primary-600 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-950/50 font-medium transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary-500" data-minutes="5">5m</button>
+                <button class="preset-btn py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-primary-400 dark:hover:border-primary-600 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-950/50 font-medium transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary-500" data-minutes="10">10m</button>
+                <button class="preset-btn py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-primary-400 dark:hover:border-primary-600 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-950/50 font-medium transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary-500 ring-2 ring-primary-500 ring-offset-2 dark:ring-offset-slate-950 bg-primary-50 dark:bg-primary-950 text-primary-700 dark:text-primary-300" data-minutes="25">25m</button>
+            </div>
+
+            <!-- Session Stats -->
+            <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sessions</h3>
+                    <span class="text-xs text-slate-400" id="streak-display">🔥 0 day streak</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                        <span class="block text-2xl font-bold text-slate-900 dark:text-white" id="sessions-today">0</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Today</span>
+                    </div>
+                    <div class="text-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                        <span class="block text-2xl font-bold text-slate-900 dark:text-white" id="sessions-total">0</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Total</span>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span>Focus time today</span>
+                        <span id="focus-time-today" class="font-mono text-slate-600 dark:text-slate-300">0m</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Keyboard Shortcuts Hint -->
+            <p class="mt-8 text-xs text-slate-400 text-center">
+                Shortcuts: <span class="font-mono bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded text-slate-600 dark:text-slate-300 mx-1">Space</span> Start/Pause 
+                <span class="font-mono bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded text-slate-600 dark:text-slate-300 mx-1">R</span> Reset
+            </p>
+
+        </main>
+    </div>
+
+    <!-- Custom Time Modal -->
+    <div id="time-modal" class="fixed inset-0 z-50 hidden">
+        <div class="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity" onclick="closeTimeModal()"></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-sm p-6 animate-scale-in">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Custom Duration</h2>
+                <p class="text-sm text-slate-500 mb-6">Enter your focus time below</p>
+                
+                <div class="flex gap-3 mb-6 justify-center items-end">
+                    <div class="flex-1 max-w-[100px]">
+                        <label class="block text-xs font-medium text-slate-500 mb-1.5 text-center">Minutes</label>
+                        <input type="number" id="input-minutes" min="0" max="180" value="25" class="w-full px-3 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-center text-2xl font-mono font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-shadow" />
+                    </div>
+                    <span class="text-3xl font-bold text-slate-300 dark:text-slate-600 pb-2">:</span>
+                    <div class="flex-1 max-w-[100px]">
+                        <label class="block text-xs font-medium text-slate-500 mb-1.5 text-center">Seconds</label>
+                        <input type="number" id="input-seconds" min="0" max="59" value="00" class="w-full px-3 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-center text-2xl font-mono font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-shadow" />
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3">
+                    <button onclick="closeTimeModal()" class="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
+                    <button id="btn-set-time" class="px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg shadow-sm transition-all active:scale-95">Set Timer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+        <div class="flex items-center gap-3 px-5 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xl animate-slide-up border border-slate-800 dark:border-slate-200">
+            <svg id="toast-icon-success" class="w-5 h-5 text-emerald-400 dark:text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            <svg id="toast-icon-error" class="w-5 h-5 text-red-400 dark:text-red-600 shrink-0 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="text-sm font-medium" id="toast-msg">Action completed</span>
+        </div>
+    </div>
+
+    <script>
+        // Dark Mode Initialization
+        if (localStorage.getItem('theme') === 'light') {
+            document.documentElement.classList.remove('dark');
+        } else if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+
+        function toggleDark() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        // Modal Helpers (global scope for onclick handlers)
+        function openTimeModal() {
+            document.getElementById('time-modal').classList.remove('hidden');
+            document.getElementById('input-minutes').focus();
+        }
+
+        function closeTimeModal() {
+            document.getElementById('time-modal').classList.add('hidden');
+        }
+    </script>
+
+    <script src="timer.js"></script>
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
